@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "The Phishery",
+  "version": "1.1.0",
+  "description": "Checks URLs against AbuseIPDB, PhishDestroy, Google Safe Browsing, and an on-device PUCNN ML model in parallel before allowing page access.",
+  "permissions": [
+    "webNavigation",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://api.abuseipdb.com/*",
+    "https://api.destroy.tools/*",
+    "https://safebrowsing.googleapis.com/*",
+    "https://dns.google/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "The Phishery",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked.html",
+        "blocked.js",
+        "icons/icon48.png",
+        "icons/icon128.png",
+        "model/pucnnv3.bin",
+        "model/pucnnv3_model.js",
+        "model/pucnn_config.json"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

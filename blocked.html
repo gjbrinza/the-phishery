@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Phishery — Threat Detected</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #0a1628;
+      --surface:  #0f2040;
+      --surface2: #132540;
+      --border:   #1a3558;
+      --text:     #e8f4fd;
+      --muted:    #6b9ab8;
+      --blue:     #4aace8;
+      --blue2:    #2d8cc4;
+      --navy:     #0d1b2a;
+      --yellow:   #f5a623;
+      --red:      #e84a6b;
+      --red-glow: rgba(232,74,107,0.15);
+      --green:    #34d399;
+      --flag-bg:  rgba(232,74,107,0.08);
+      --safe-bg:  rgba(52,211,153,0.08);
+      --dis-bg:   rgba(107,154,184,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    /* Ocean depth background effect */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(74,172,232,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, rgba(74,172,232,0.05) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 30%; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 500px;
+      background: radial-gradient(ellipse, rgba(232,74,107,0.06) 0%, transparent 65%);
+      pointer-events: none; z-index: 0;
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    @keyframes breathe { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    .wrap { position: relative; z-index: 1; width: 100%; max-width: 700px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px; color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo { width: 20px; height: 20px; }
+    .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse-dot 1.4s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 0 rgba(232,74,107,.6)} 50%{box-shadow:0 0 0 5px rgba(232,74,107,0)} }
+
+    .hero { text-align: center; margin-bottom: 32px; }
+    .hero-icon { margin-bottom: 16px; }
+    .hero-icon img { animation: icon-pulse 2.5s ease-in-out infinite; }
+    @keyframes icon-pulse {
+      0%,100%{filter:drop-shadow(0 0 16px rgba(74,172,232,0.3)) drop-shadow(0 0 8px rgba(232,74,107,0.3))}
+      50%    {filter:drop-shadow(0 0 32px rgba(74,172,232,0.6)) drop-shadow(0 0 16px rgba(232,74,107,0.5))}
+    }
+    h1 { font-size: clamp(26px,5vw,42px); font-weight: 800; color: var(--red); letter-spacing: -0.02em; margin-bottom: 8px; }
+    .hero-sub { color: var(--muted); font-size: 14px; font-weight: 300; }
+
+    .verdict {
+      background: var(--flag-bg);
+      border: 1px solid rgba(232,74,107,0.3);
+      border-radius: 10px; padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .verdict-votes { font-family: 'IBM Plex Mono', monospace; font-size: 36px; font-weight: 600; color: var(--red); line-height: 1; flex-shrink: 0; }
+    .verdict-votes span { font-size: 18px; color: var(--muted); }
+    .verdict-text strong { font-size: 15px; font-weight: 600; }
+    .verdict-text p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .url-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .url-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--blue); text-transform: uppercase; letter-spacing: 0.12em; padding-top: 3px; white-space: nowrap; }
+    .url-val { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); word-break: break-all; line-height: 1.6; }
+
+    .section-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--blue); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px; }
+
+    .api-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+    @media(max-width:560px){.api-grid{grid-template-columns:1fr}}
+
+    .api-card { border-radius: 10px; border: 1px solid; padding: 14px; }
+    .api-card.flagged  { background: var(--flag-bg); border-color: rgba(232,74,107,0.3); }
+    .api-card.safe     { background: var(--safe-bg);  border-color: rgba(52,211,153,0.2); }
+    .api-card.disabled { background: var(--dis-bg);   border-color: var(--border); opacity:.6; }
+    .api-card.error    { background: rgba(245,166,35,0.06); border-color: rgba(245,166,35,0.2); }
+
+    .api-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .api-name { font-size: 12px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+    .api-card.flagged  .api-name { color: var(--red); }
+    .api-card.safe     .api-name { color: var(--green); }
+    .api-card.disabled .api-name { color: var(--muted); }
+    .api-card.error    .api-name { color: var(--yellow); }
+
+    .api-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; font-family: 'IBM Plex Mono', monospace; }
+    .badge-flagged  { background: rgba(232,74,107,0.2);  color: var(--red); }
+    .badge-safe     { background: rgba(52,211,153,0.15); color: var(--green); }
+    .badge-disabled { background: rgba(107,154,184,0.2); color: var(--muted); }
+    .badge-error    { background: rgba(245,166,35,0.15); color: var(--yellow); }
+
+    .api-score { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; line-height: 1; margin-bottom: 6px; }
+    .api-card.flagged  .api-score { color: var(--red); }
+    .api-card.safe     .api-score { color: var(--green); }
+    .api-card.disabled .api-score { color: var(--muted); }
+    .api-card.error    .api-score { color: var(--yellow); }
+
+    .api-score-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .api-reason { font-size: 11px; color: var(--muted); line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px; margin-top: 4px; }
+
+    .detail-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .detail-chip { font-family: 'IBM Plex Mono', monospace; font-size: 9px; padding: 2px 7px; border-radius: 4px; background: rgba(74,172,232,0.08); color: var(--muted); border: 1px solid rgba(74,172,232,0.15); }
+
+    .threshold-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .threshold-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .threshold-pips { display: flex; gap: 6px; }
+    .pip { width: 24px; height: 8px; border-radius: 4px; background: var(--border); }
+    .pip.active  { background: var(--red); }
+    .pip.checked { background: var(--blue); opacity: 0.4; }
+    .threshold-desc { font-size: 11px; color: var(--muted); margin-left: auto; font-family: 'IBM Plex Mono', monospace; }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { flex: 1; min-width: 130px; padding: 13px 18px; border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+    .btn-safe { background: var(--blue); color: var(--navy); }
+    .btn-safe:hover { background: var(--blue2); transform: translateY(-1px); }
+    .btn-danger { background: transparent; color: var(--red); border: 1px solid rgba(232,74,107,0.3); }
+    .btn-danger:hover { background: var(--flag-bg); transform: translateY(-1px); }
+
+    .footer { margin-top: 24px; text-align: center; font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.05em; }
+    .footer span { color: var(--blue); }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(10,22,40,0.9); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface2); border: 1px solid rgba(232,74,107,0.35); border-radius: 12px; padding: 28px; max-width: 420px; width: 100%; }
+    .modal h2 { font-size: 18px; color: var(--red); margin-bottom: 10px; }
+    .modal p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+    .modal-btns { display: flex; gap: 10px; }
+    .modal-btns .btn { flex: 1; }
+    .btn-cancel { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .btn-cancel:hover { background: var(--border); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <img class="topbar-logo" src="icons/icon48.png"/>
+      <div class="pulse-dot"></div>
+      THE PHISHERY — THREAT INTERCEPTED
+    </div>
+    <div id="ts-display">—</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-icon">
+      <img src="icons/icon128.png" style="width:80px;height:80px;"/>
+    </div>
+    <h1>Threat Detected</h1>
+    <p class="hero-sub">This page was blocked before any content loaded.</p>
+  </div>
+
+  <div class="verdict">
+    <div class="verdict-votes" id="vote-display">—<span>%</span></div>
+    <div class="verdict-text">
+      <strong id="verdict-headline">Phishing signals detected</strong>
+      <p>Flagged by: <span id="flagged-by">—</span></p>
+    </div>
+  </div>
+
+  <div class="url-box">
+    <span class="url-label">URL</span>
+    <span class="url-val" id="url-display">—</span>
+  </div>
+
+  <div class="section-label">API Breakdown</div>
+  <div class="api-grid" id="api-grid"></div>
+
+  <div class="threshold-bar">
+    <span class="threshold-label">Block threshold:</span>
+    <div class="threshold-pips" id="pip-row"></div>
+    <span class="threshold-desc" id="threshold-desc">—</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-safe" id="btn-back">← Return to Safety</button>
+    <button class="btn btn-danger" id="btn-proceed">Proceed Anyway</button>
+  </div>
+
+  <div class="footer">
+    Protected by <span>The Phishery</span> ·
+    AbuseIPDB · PhishDestroy · Google Safe Browsing · PUCNN ML
+  </div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>⚠️ Proceed at Your Own Risk</h2>
+    <p>This URL has been flagged as dangerous by multiple security databases. Visiting it may expose you to phishing, malware, or credential theft. Are you sure?</p>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" id="btn-cancel">Cancel</button>
+      <button class="btn btn-danger" id="btn-confirm-proceed">I Accept the Risk</button>
+    </div>
+  </div>
+</div>
+
+<script src="blocked.js"></script>
+</body>
+</html>
