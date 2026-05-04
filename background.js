@@ -5,7 +5,7 @@
 
 importScripts("model/pucnnv3_model.js");
 
-const CACHE_DURATION_MS = 10 * 60 * 1000; // 10 minutes
+const CACHE_DURATION_MS = 1440 * 60 * 1000; // 24 hours
 const urlCache = new Map();
 
 // ─── Source weights ───────────────────────────────────────────────────────────
